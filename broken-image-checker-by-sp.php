@@ -3,6 +3,8 @@
 Plugin Name: Broken Image Checker (Find Internal or External Broken Images)
 Description: Detects broken images across your WordPress site and provides a report with post/page URLs.
 Version: 1.1
+Requires at least: 6.2
+Requires PHP: 7.4
 Author: WPEasyTools
 Author URI: https://wpeasytools.com/
 License: GPLv2 or later
@@ -151,9 +153,16 @@ class BrokenImageChecker {
             $permalink = get_permalink($post->ID);
 
             // Find all images in the content
-            preg_match_all('/<img[^>]+src="([^">]+)"/', $post->post_content, $matches);
+            $tags = new WP_HTML_Tag_Processor($post->post_content);
 
-            foreach ($matches[1] as $image_url) {
+            while ($tags->next_tag('img')) {
+                $image_url = $tags->get_attribute('src');
+
+                // Skip images with a missing or empty src
+                if (!is_string($image_url) || trim($image_url) === '') {
+                    continue;
+                }
+
                 $status = $this->get_image_status($image_url, $permalink);
 
                 if ($status !== 'ok') {
@@ -179,7 +188,7 @@ class BrokenImageChecker {
      * @return string 'ok', 'broken' or 'external'.
      */
     private function get_image_status($image_url, $base_url) {
-        $image_url = trim(html_entity_decode($image_url, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $image_url = trim($image_url);
 
         // The image is inside the content, so there is no file to check
         if (stripos($image_url, 'data:') === 0) {
