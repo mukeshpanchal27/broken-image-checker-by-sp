@@ -2,7 +2,7 @@
 Contributors: wpeasytools
 Tags: broken images, broken image checker, find broken image, broken image finder, check broken images
 Requires at least: 6.2
-Tested up to: 6.8
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.1
 License: GPLv2 or later
@@ -22,7 +22,7 @@ The **Broken Image Checker** plugin by [WPEasyTools](https://wpeasytools.com/) i
 - Export report in csv format.
 
 == Installation ==
-1. Upload the `broken-image-checker` folder to the `/wp-content/plugins/` directory.
+1. Upload the `broken-image-checker-by-sp` folder to the `/wp-content/plugins/` directory.
 2. Activate the plugin through the 'Plugins' menu in WordPress.
 3. Navigate to "Broken Image Checker" in the admin menu to start scanning for broken images.
 

@@ -28,8 +28,8 @@ class Broken_Image_Checker_By_SP {
 
     public function add_admin_menu() {
         add_menu_page(
-            'Broken Image Checker',
-            'Broken Image Checker',
+            __('Broken Image Checker', 'broken-image-checker-by-sp'),
+            __('Broken Image Checker', 'broken-image-checker-by-sp'),
             'manage_options',
             'wp-broken-image-checker',
             [$this, 'render_admin_page'],
@@ -43,11 +43,11 @@ class Broken_Image_Checker_By_SP {
         }
 
         echo '<div class="wrap">';
-        echo '<h1>Broken Image Checker</h1>';
-        echo '<p>Click the button below to scan your site for broken images.</p>';
+        echo '<h1>' . esc_html__('Broken Image Checker', 'broken-image-checker-by-sp') . '</h1>';
+        echo '<p>' . esc_html__('Click the button below to scan your site for broken images.', 'broken-image-checker-by-sp') . '</p>';
         echo '<form method="post" action="">';
         wp_nonce_field('check_broken_images_action', 'check_broken_images_nonce');
-        echo '<input type="submit" name="check_broken_images" class="button-primary" value="Scan for Broken Images">';
+        echo '<input type="submit" name="check_broken_images" class="button-primary" value="' . esc_attr__('Scan for Broken Images', 'broken-image-checker-by-sp') . '">';
         echo '</form>';
 
         if (isset($_POST['check_broken_images']) && check_admin_referer('check_broken_images_action', 'check_broken_images_nonce')) {
@@ -68,10 +68,15 @@ class Broken_Image_Checker_By_SP {
 		header('Content-Disposition: attachment; filename="broken-images.csv"');
 		$output = fopen('php://output', 'w');
 
-		$this->write_csv_row($output, ['Post Title', 'Post URL', 'Image URL', 'Status']);
+		$this->write_csv_row($output, [
+			__('Post Title', 'broken-image-checker-by-sp'),
+			__('Post URL', 'broken-image-checker-by-sp'),
+			__('Image URL', 'broken-image-checker-by-sp'),
+			__('Status', 'broken-image-checker-by-sp'),
+		]);
 
 		foreach ($this->scan_images() as $image) {
-			$status = $image['status'] === 'external' ? 'External (not checked)' : 'Broken';
+			$status = $image['status'] === 'external' ? __('External (not checked)', 'broken-image-checker-by-sp') : __('Broken', 'broken-image-checker-by-sp');
 			$this->write_csv_row($output, [$image['post_title'], $image['post_url'], $image['image_url'], $status]);
 		}
 
@@ -99,7 +104,7 @@ class Broken_Image_Checker_By_SP {
         $images = $this->scan_images();
 
         if (empty($images)) {
-            echo '<p>No broken images found!</p>';
+            echo '<p>' . esc_html__('No broken images found!', 'broken-image-checker-by-sp') . '</p>';
             return;
         }
 
@@ -108,19 +113,19 @@ class Broken_Image_Checker_By_SP {
 
         // Export Button
         echo '<div style="text-align: right; margin-bottom: 10px;">';
-        echo '<a href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=export_broken_images'), 'export_broken_images')) . '" class="button button-secondary">Export to CSV</a>';
+        echo '<a href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=export_broken_images'), 'export_broken_images')) . '" class="button button-secondary">' . esc_html__('Export to CSV', 'broken-image-checker-by-sp') . '</a>';
         echo '</div>';
 
         if (!empty($broken_images)) {
-            echo '<h2>Broken Images Found:</h2>';
+            echo '<h2>' . esc_html__('Broken Images Found:', 'broken-image-checker-by-sp') . '</h2>';
             $this->render_images_table($broken_images);
         } else {
-            echo '<p>No broken images found!</p>';
+            echo '<p>' . esc_html__('No broken images found!', 'broken-image-checker-by-sp') . '</p>';
         }
 
         if (!empty($external_images)) {
-            echo '<h2>External Images (not checked):</h2>';
-            echo '<p>These images are on other websites. The plugin does not check if they work.</p>';
+            echo '<h2>' . esc_html__('External Images (not checked):', 'broken-image-checker-by-sp') . '</h2>';
+            echo '<p>' . esc_html__('These images are on other websites. The plugin does not check if they work.', 'broken-image-checker-by-sp') . '</p>';
             $this->render_images_table($external_images);
         }
     }
@@ -132,7 +137,7 @@ class Broken_Image_Checker_By_SP {
      */
     private function render_images_table($images) {
         echo '<table class="widefat fixed">';
-        echo '<thead><tr><th>Post Title</th><th>Post URL</th><th>Image URL</th></tr></thead>';
+        echo '<thead><tr><th>' . esc_html__('Post Title', 'broken-image-checker-by-sp') . '</th><th>' . esc_html__('Post URL', 'broken-image-checker-by-sp') . '</th><th>' . esc_html__('Image URL', 'broken-image-checker-by-sp') . '</th></tr></thead>';
         echo '<tbody>';
 
         foreach ($images as $image) {
