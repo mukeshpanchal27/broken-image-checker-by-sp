@@ -15,6 +15,11 @@ if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
 class BrokenImageChecker {
 
+    /**
+     * Number of posts to load at once.
+     */
+    const BATCH_SIZE = 100;
+
     public function __construct() {
         // Add admin menu
         add_action('admin_menu', [$this, 'add_admin_menu']);
@@ -146,40 +151,64 @@ class BrokenImageChecker {
      * @return array List of images. The status of each image is 'broken' or 'external'.
      */
     private function scan_images() {
-        // Use get_posts() to retrieve all published posts and pages
-        $posts = get_posts([
-            'post_type'      => ['post', 'page'],
-            'post_status'    => 'publish',
-            'posts_per_page' => -1, // Get all posts
-        ]);
-
         $images = [];
+        $page = 1;
 
-        foreach ($posts as $post) {
-            $permalink = get_permalink($post->ID);
+        do {
+            // Load posts in batches, so that large sites do not run out of memory
+            $posts = get_posts([
+                'post_type'      => ['post', 'page'],
+                'post_status'    => 'publish',
+                'posts_per_page' => self::BATCH_SIZE,
+                'paged'          => $page,
+                'orderby'        => 'ID',
+                'order'          => 'ASC',
+            ]);
 
-            // Find all images in the content
-            $tags = new WP_HTML_Tag_Processor($post->post_content);
+            foreach ($posts as $post) {
+                $images = array_merge($images, $this->scan_post($post));
+            }
 
-            while ($tags->next_tag('img')) {
-                $image_url = $tags->get_attribute('src');
+            // WordPress keeps each loaded post in memory, so clear that memory after each batch
+            if (wp_cache_supports('flush_runtime')) {
+                wp_cache_flush_runtime();
+            }
 
-                // Skip images with a missing or empty src
-                if (!is_string($image_url) || trim($image_url) === '') {
-                    continue;
-                }
+            $page++;
+        } while (count($posts) === self::BATCH_SIZE);
 
-                $status = $this->get_image_status($image_url, $permalink);
+        return $images;
+    }
 
-                if ($status !== 'ok') {
-                    $images[] = [
-                        'post_id'    => $post->ID,
-                        'post_title' => $post->post_title,
-                        'post_url'   => $permalink,
-                        'image_url'  => $image_url,
-                        'status'     => $status,
-                    ];
-                }
+    /**
+     * Finds broken and external images in one post.
+     *
+     * @param WP_Post $post Post to scan.
+     * @return array List of images, in the same format as scan_images().
+     */
+    private function scan_post($post) {
+        $images = [];
+        $permalink = get_permalink($post);
+        $tags = new WP_HTML_Tag_Processor($post->post_content);
+
+        while ($tags->next_tag('img')) {
+            $image_url = $tags->get_attribute('src');
+
+            // Skip images with a missing or empty src
+            if (!is_string($image_url) || trim($image_url) === '') {
+                continue;
+            }
+
+            $status = $this->get_image_status($image_url, $permalink);
+
+            if ($status !== 'ok') {
+                $images[] = [
+                    'post_id'    => $post->ID,
+                    'post_title' => $post->post_title,
+                    'post_url'   => $permalink,
+                    'image_url'  => $image_url,
+                    'status'     => $status,
+                ];
             }
         }
 
