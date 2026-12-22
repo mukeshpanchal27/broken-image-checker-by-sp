@@ -8,7 +8,7 @@ Stable tag: 1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Detect and report internal or external broken images across your WordPress site.
+Detect broken internal images and list external images across your WordPress site.
 
 == Description ==
 The **Broken Image Checker** plugin by [WPEasyTools](https://wpeasytools.com/) is one of the [best SEO plugin](https://www.wpressblog.com/best-seo-plugins-for-wordpress-websites/) that scans your WordPress site for broken images and provides a detailed report with the associated post or page URLs.
@@ -16,8 +16,8 @@ The **Broken Image Checker** plugin by [WPEasyTools](https://wpeasytools.com/) i
 ### Features:
 - Scans posts and pages for broken images.
 - Displays a list of broken images along with their URLs and associated content.
-- Scan intenal images.
-- Scan external images inside your WordPress site.
+- Checks internal images.
+- Lists external images separately. The plugin does not check if external images work.
 - Lightweight and easy to use.
 - Export report in csv format.
 
@@ -29,6 +29,9 @@ The **Broken Image Checker** plugin by [WPEasyTools](https://wpeasytools.com/) i
 == Frequently Asked Questions ==
 = Does this plugin fix broken images? =
 No, this plugin only detects broken images and reports them. You will need to fix the images manually.
+
+= Does the plugin check external images? =
+No. The plugin lists images on other websites as "External (not checked)".
 
 = Does the plugin scan custom post types? =
 Currently, the plugin only scans standard posts and pages.
