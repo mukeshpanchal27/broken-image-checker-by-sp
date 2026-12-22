@@ -201,16 +201,23 @@ class BrokenImageChecker {
             return 'external';
         }
 
+        // Browsers only load images from http and https URLs
+        $scheme = strtolower((string) wp_parse_url($image_url, PHP_URL_SCHEME));
+
+        if (!in_array($scheme, ['http', 'https'], true)) {
+            return 'broken';
+        }
+
         $file_path = $this->get_local_path($image_url);
 
-        return $file_path !== '' && file_exists($file_path) ? 'ok' : 'broken';
+        return $file_path !== '' && is_file($file_path) ? 'ok' : 'broken';
     }
 
     /**
      * Converts a URL on this site to a file path. The scheme and query string are ignored.
      *
      * @param string $url Absolute URL on this site.
-     * @return string File path, or an empty string if the URL does not match a known folder.
+     * @return string File path, or an empty string if the URL does not match a known folder or leaves it.
      */
     private function get_local_path($url) {
         $url_path = (string) wp_parse_url($url, PHP_URL_PATH);
@@ -233,7 +240,14 @@ class BrokenImageChecker {
             $prefix = trailingslashit((string) wp_parse_url($folder_url, PHP_URL_PATH));
 
             if (strpos($url_path, $prefix) === 0) {
-                return trailingslashit($folder_path) . rawurldecode(substr($url_path, strlen($prefix)));
+                $relative_path = rawurldecode(substr($url_path, strlen($prefix)));
+
+                // Never check files outside the folder
+                if (strpos($relative_path, "\0") !== false || validate_file(wp_normalize_path($relative_path)) !== 0) {
+                    return '';
+                }
+
+                return trailingslashit($folder_path) . $relative_path;
             }
         }
 
