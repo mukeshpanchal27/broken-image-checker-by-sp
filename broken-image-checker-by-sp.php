@@ -59,37 +59,76 @@ class BrokenImageChecker {
 		header('Content-Disposition: attachment; filename="broken-images.csv"');
 		$output = fopen('php://output', 'w');
 
-		fputcsv($output, ['Post Title', 'Post URL', 'Broken Image URL']);
+		fputcsv($output, ['Post Title', 'Post URL', 'Image URL', 'Status']);
 
-		// Retrieve posts from cache
-		$cache_key = 'broken_image_checker_posts';
-		$posts = wp_cache_get($cache_key);
-
-		if ($posts === false) {
-			$posts = get_posts([
-				'post_type'      => ['post', 'page'],
-				'post_status'    => 'publish',
-				'posts_per_page' => -1,
-			]);
+		foreach ($this->scan_images() as $image) {
+			$status = $image['status'] === 'external' ? 'External (not checked)' : 'Broken';
+			fputcsv($output, [$image['post_title'], $image['post_url'], $image['image_url'], $status]);
 		}
 
-		foreach ($posts as $post) {
-			preg_match_all('/<img[^>]+src="([^">]+)"/', $post->post_content, $matches);
-			if (!empty($matches[1])) {
-				foreach ($matches[1] as $image_url) {
-					$file_path = str_replace(site_url(), ABSPATH, $image_url);
-					if (!file_exists($file_path)) {
-						fputcsv($output, [$post->post_title, get_permalink($post->ID), $image_url]);
-					}
-				}
-			}
-		}
 		fclose($output); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		exit;
 	}
 
 
     public function check_broken_images() {
+        $images = $this->scan_images();
+
+        if (empty($images)) {
+            echo '<p>No broken images found!</p>';
+            return;
+        }
+
+        $broken_images = wp_list_filter($images, ['status' => 'broken']);
+        $external_images = wp_list_filter($images, ['status' => 'external']);
+
+        // Export Button
+        echo '<div style="text-align: right; margin-bottom: 10px;">';
+        echo '<a href="' . esc_url(admin_url('admin-post.php?action=export_broken_images')) . '" class="button button-secondary">Export to CSV</a>';
+        echo '</div>';
+
+        if (!empty($broken_images)) {
+            echo '<h2>Broken Images Found:</h2>';
+            $this->render_images_table($broken_images);
+        } else {
+            echo '<p>No broken images found!</p>';
+        }
+
+        if (!empty($external_images)) {
+            echo '<h2>External Images (not checked):</h2>';
+            echo '<p>These images are on other websites. The plugin does not check if they work.</p>';
+            $this->render_images_table($external_images);
+        }
+    }
+
+    /**
+     * Outputs a table of images.
+     *
+     * @param array $images Images from scan_images().
+     */
+    private function render_images_table($images) {
+        echo '<table class="widefat fixed">';
+        echo '<thead><tr><th>Post Title</th><th>Post URL</th><th>Image URL</th></tr></thead>';
+        echo '<tbody>';
+
+        foreach ($images as $image) {
+            echo '<tr>';
+            echo '<td>' . esc_html($image['post_title']) . '</td>';
+            echo '<td><a href="' . esc_url($image['post_url']) . '" target="_blank">' . esc_url($image['post_url']) . '</a></td>';
+            echo '<td>' . esc_html($image['image_url']) . '</td>';
+            echo '</tr>';
+        }
+
+        echo '</tbody>';
+        echo '</table>';
+    }
+
+    /**
+     * Finds broken and external images in all published posts and pages.
+     *
+     * @return array List of images. The status of each image is 'broken' or 'external'.
+     */
+    private function scan_images() {
         // Attempt to retrieve cached data
         $cache_key = 'broken_image_checker_posts';
         $posts = wp_cache_get($cache_key);
@@ -106,53 +145,65 @@ class BrokenImageChecker {
             wp_cache_set($cache_key, $posts, '', 3600); // Cache for 1 hour
         }
 
-        $broken_images = [];
+        $images = [];
 
         foreach ($posts as $post) {
             // Find all images in the content
             preg_match_all('/<img[^>]+src="([^">]+)"/', $post->post_content, $matches);
 
-            if (!empty($matches[1])) {
-                foreach ($matches[1] as $image_url) {
-                    $file_path = str_replace(site_url(), ABSPATH, $image_url);
+            foreach ($matches[1] as $image_url) {
+                $status = $this->get_image_status($image_url);
 
-                    // Check if the file exists
-                    if (!file_exists($file_path)) {
-                        $broken_images[] = [
-                            'post_id' => $post->ID,
-                            'post_title' => $post->post_title,
-                            'image_url' => $image_url,
-                            'post_url' => get_permalink($post->ID)
-                        ];
-                    }
+                if ($status !== 'ok') {
+                    $images[] = [
+                        'post_id'    => $post->ID,
+                        'post_title' => $post->post_title,
+                        'post_url'   => get_permalink($post->ID),
+                        'image_url'  => $image_url,
+                        'status'     => $status,
+                    ];
                 }
             }
         }
 
-        if (!empty($broken_images)) {
-			
-			// Export Button
-			echo '<div style="text-align: right; margin-bottom: 10px;">';
-			echo '<a href="' . esc_url(admin_url('admin-post.php?action=export_broken_images')) . '" class="button button-secondary">Export to CSV</a>';
-			echo '</div>';
-            echo '<h2>Broken Images Found:</h2>';
-            echo '<table class="widefat fixed">';
-            echo '<thead><tr><th>Post Title</th><th>Post URL</th><th>Broken Image URL</th></tr></thead>';
-            echo '<tbody>';
+        return $images;
+    }
 
-            foreach ($broken_images as $image) {
-                echo '<tr>';
-                echo '<td>' . esc_html($image['post_title']) . '</td>';
-                echo '<td><a href="' . esc_url($image['post_url']) . '" target="_blank">' . esc_url($image['post_url']) . '</a></td>';
-                echo '<td>' . esc_url($image['image_url']) . '</td>';
-                echo '</tr>';
-            }
-
-            echo '</tbody>';
-            echo '</table>';
-        } else {
-            echo '<p>No broken images found!</p>';
+    /**
+     * Checks one image.
+     *
+     * @param string $image_url Image URL from the post content.
+     * @return string 'ok', 'broken' or 'external'.
+     */
+    private function get_image_status($image_url) {
+        if ($this->is_external_url($image_url)) {
+            return 'external';
         }
+
+        $file_path = str_replace(site_url(), ABSPATH, $image_url);
+
+        return file_exists($file_path) ? 'ok' : 'broken';
+    }
+
+    /**
+     * Checks if a URL is on another host. The scheme is ignored.
+     *
+     * @param string $url URL to check.
+     * @return bool True if the URL has a host that is not a host of this site.
+     */
+    private function is_external_url($url) {
+        $host = wp_parse_url($url, PHP_URL_HOST);
+
+        if (empty($host)) {
+            return false;
+        }
+
+        $site_hosts = [
+            strtolower((string) wp_parse_url(site_url(), PHP_URL_HOST)),
+            strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST)),
+        ];
+
+        return !in_array(strtolower($host), $site_hosts, true);
     }
 }
 
