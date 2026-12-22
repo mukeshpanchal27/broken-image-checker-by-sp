@@ -61,17 +61,32 @@ class BrokenImageChecker {
 		header('Content-Disposition: attachment; filename="broken-images.csv"');
 		$output = fopen('php://output', 'w');
 
-		fputcsv($output, ['Post Title', 'Post URL', 'Image URL', 'Status']);
+		$this->write_csv_row($output, ['Post Title', 'Post URL', 'Image URL', 'Status']);
 
 		foreach ($this->scan_images() as $image) {
 			$status = $image['status'] === 'external' ? 'External (not checked)' : 'Broken';
-			fputcsv($output, [$image['post_title'], $image['post_url'], $image['image_url'], $status]);
+			$this->write_csv_row($output, [$image['post_title'], $image['post_url'], $image['image_url'], $status]);
 		}
 
 		fclose($output); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		exit;
 	}
 
+    /**
+     * Writes one CSV row. Spreadsheet apps show the values as text and do not run them as formulas.
+     *
+     * @param resource $output Output stream.
+     * @param array    $values Row values.
+     */
+    private function write_csv_row($output, $values) {
+        foreach ($values as $key => $value) {
+            if (preg_match('/^\s*[=+\-@]|^[\t\r\n]/', $value)) {
+                $values[$key] = "'" . $value;
+            }
+        }
+
+        fputcsv($output, $values, ',', '"', '');
+    }
 
     public function check_broken_images() {
         $images = $this->scan_images();
