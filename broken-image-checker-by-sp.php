@@ -62,6 +62,8 @@ class BrokenImageChecker {
 			wp_die(esc_html__('You do not have permission to access this page.', 'broken-image-checker-by-sp'));
 		}
 
+		check_admin_referer('export_broken_images');
+
 		header('Content-Type: text/csv');
 		header('Content-Disposition: attachment; filename="broken-images.csv"');
 		$output = fopen('php://output', 'w');
@@ -106,7 +108,7 @@ class BrokenImageChecker {
 
         // Export Button
         echo '<div style="text-align: right; margin-bottom: 10px;">';
-        echo '<a href="' . esc_url(admin_url('admin-post.php?action=export_broken_images')) . '" class="button button-secondary">Export to CSV</a>';
+        echo '<a href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=export_broken_images'), 'export_broken_images')) . '" class="button button-secondary">Export to CSV</a>';
         echo '</div>';
 
         if (!empty($broken_images)) {
