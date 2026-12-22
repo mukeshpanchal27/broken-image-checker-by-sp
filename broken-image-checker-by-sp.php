@@ -148,17 +148,19 @@ class BrokenImageChecker {
         $images = [];
 
         foreach ($posts as $post) {
+            $permalink = get_permalink($post->ID);
+
             // Find all images in the content
             preg_match_all('/<img[^>]+src="([^">]+)"/', $post->post_content, $matches);
 
             foreach ($matches[1] as $image_url) {
-                $status = $this->get_image_status($image_url);
+                $status = $this->get_image_status($image_url, $permalink);
 
                 if ($status !== 'ok') {
                     $images[] = [
                         'post_id'    => $post->ID,
                         'post_title' => $post->post_title,
-                        'post_url'   => get_permalink($post->ID),
+                        'post_url'   => $permalink,
                         'image_url'  => $image_url,
                         'status'     => $status,
                     ];
@@ -173,16 +175,60 @@ class BrokenImageChecker {
      * Checks one image.
      *
      * @param string $image_url Image URL from the post content.
+     * @param string $base_url  URL of the post. Relative image URLs start from here.
      * @return string 'ok', 'broken' or 'external'.
      */
-    private function get_image_status($image_url) {
+    private function get_image_status($image_url, $base_url) {
+        $image_url = trim(html_entity_decode($image_url, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+        // The image is inside the content, so there is no file to check
+        if (stripos($image_url, 'data:') === 0) {
+            return 'ok';
+        }
+
+        $image_url = WP_Http::make_absolute_url($image_url, $base_url);
+
         if ($this->is_external_url($image_url)) {
             return 'external';
         }
 
-        $file_path = str_replace(site_url(), ABSPATH, $image_url);
+        $file_path = $this->get_local_path($image_url);
 
-        return file_exists($file_path) ? 'ok' : 'broken';
+        return $file_path !== '' && file_exists($file_path) ? 'ok' : 'broken';
+    }
+
+    /**
+     * Converts a URL on this site to a file path. The scheme and query string are ignored.
+     *
+     * @param string $url Absolute URL on this site.
+     * @return string File path, or an empty string if the URL does not match a known folder.
+     */
+    private function get_local_path($url) {
+        $url_path = (string) wp_parse_url($url, PHP_URL_PATH);
+        $uploads = wp_get_upload_dir();
+
+        // The most specific folders come first
+        $folders = [
+            [$uploads['baseurl'], $uploads['basedir']],
+            [content_url(), WP_CONTENT_DIR],
+            [site_url(), ABSPATH],
+            [home_url(), get_home_path()],
+        ];
+
+        foreach ($folders as list($folder_url, $folder_path)) {
+            // A folder can be on another host, such as a CDN
+            if ($this->is_external_url($folder_url)) {
+                continue;
+            }
+
+            $prefix = trailingslashit((string) wp_parse_url($folder_url, PHP_URL_PATH));
+
+            if (strpos($url_path, $prefix) === 0) {
+                return trailingslashit($folder_path) . rawurldecode(substr($url_path, strlen($prefix)));
+            }
+        }
+
+        return '';
     }
 
     /**
