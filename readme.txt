@@ -37,7 +37,7 @@ No. The plugin lists images on other websites as "External (not checked)".
 Currently, the plugin only scans standard posts and pages.
 
 = How can I clean up the plugin data after uninstalling? =
-The plugin removes its cached data automatically when uninstalled.
+There is nothing to clean up. The plugin does not save any data.
 
 == Screenshots ==
 1. Broken images report.

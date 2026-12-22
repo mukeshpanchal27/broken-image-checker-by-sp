@@ -146,21 +146,12 @@ class BrokenImageChecker {
      * @return array List of images. The status of each image is 'broken' or 'external'.
      */
     private function scan_images() {
-        // Attempt to retrieve cached data
-        $cache_key = 'broken_image_checker_posts';
-        $posts = wp_cache_get($cache_key);
-
-        if ($posts === false) {
-            // Use get_posts() to retrieve all published posts and pages
-            $posts = get_posts([
-                'post_type'      => ['post', 'page'],
-                'post_status'    => 'publish',
-                'posts_per_page' => -1, // Get all posts
-            ]);
-
-            // Cache the results
-            wp_cache_set($cache_key, $posts, '', 3600); // Cache for 1 hour
-        }
+        // Use get_posts() to retrieve all published posts and pages
+        $posts = get_posts([
+            'post_type'      => ['post', 'page'],
+            'post_status'    => 'publish',
+            'posts_per_page' => -1, // Get all posts
+        ]);
 
         $images = [];
 
