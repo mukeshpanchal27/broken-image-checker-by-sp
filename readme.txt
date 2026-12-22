@@ -1,0 +1,51 @@
+=== Broken Image Checker (Find Internal or External Broken Images) ===
+Contributors: wpeasytools
+Tags: broken images, broken image checker, find broken image, broken image finder, check broken images
+Requires at least: 5.0
+Tested up to: 6.8
+Requires PHP: 7.4
+Stable tag: 1.1
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Detect and report internal or external broken images across your WordPress site.
+
+== Description ==
+The **Broken Image Checker** plugin by [WPEasyTools](https://wpeasytools.com/) is one of the [best SEO plugin](https://www.wpressblog.com/best-seo-plugins-for-wordpress-websites/) that scans your WordPress site for broken images and provides a detailed report with the associated post or page URLs.
+
+### Features:
+- Scans posts and pages for broken images.
+- Displays a list of broken images along with their URLs and associated content.
+- Scan intenal images.
+- Scan external images inside your WordPress site.
+- Lightweight and easy to use.
+- Export report in csv format.
+
+== Installation ==
+1. Upload the `broken-image-checker` folder to the `/wp-content/plugins/` directory.
+2. Activate the plugin through the 'Plugins' menu in WordPress.
+3. Navigate to "Broken Image Checker" in the admin menu to start scanning for broken images.
+
+== Frequently Asked Questions ==
+= Does this plugin fix broken images? =
+No, this plugin only detects broken images and reports them. You will need to fix the images manually.
+
+= Does the plugin scan custom post types? =
+Currently, the plugin only scans standard posts and pages.
+
+= How can I clean up the plugin data after uninstalling? =
+The plugin removes its cached data automatically when uninstalled.
+
+== Screenshots ==
+1. Broken images report.
+
+== Changelog ==
+
+= 1.1 =
+* Added export report functionality.
+
+= 1.0 =
+* Initial release with functionality to detect broken images.
+
+== License ==
+This plugin is licensed under the GPLv2 or later. See the included LICENSE file for more details.
