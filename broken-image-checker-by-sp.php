@@ -13,7 +13,7 @@ Text Domain: broken-image-checker-by-sp
 
 if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
-class BrokenImageChecker {
+class Broken_Image_Checker_By_SP {
 
     /**
      * Number of posts to load at once.
@@ -314,4 +314,4 @@ class BrokenImageChecker {
 }
 
 // Initialize the plugin
-new BrokenImageChecker();
+new Broken_Image_Checker_By_SP();
