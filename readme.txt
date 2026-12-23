@@ -1,5 +1,5 @@
 === Broken Image Checker (Find Internal or External Broken Images) ===
-Contributors: wpeasytools
+Contributors: wpeasytools, mukesh27
 Tags: broken images, broken image checker, find broken image, broken image finder, check broken images
 Requires at least: 7.0
 Tested up to: 7.2
