@@ -1,0 +1,17 @@
+{
+	"name": "broken-image-checker-by-sp",
+	"private": true,
+	"description": "Development tools for the Broken Image Checker plugin.",
+	"license": "GPL-2.0-or-later",
+	"engines": {
+		"node": ">=22.13.0"
+	},
+	"scripts": {
+		"wp-env": "wp-env",
+		"env:start": "wp-env start",
+		"env:stop": "wp-env stop"
+	},
+	"devDependencies": {
+		"@wordpress/env": "^12.4.1"
+	}
+}
