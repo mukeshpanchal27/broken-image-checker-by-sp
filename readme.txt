@@ -1,7 +1,7 @@
 === Broken Image Checker (Find Internal or External Broken Images) ===
 Contributors: wpeasytools
 Tags: broken images, broken image checker, find broken image, broken image finder, check broken images
-Requires at least: 6.2
+Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.2
@@ -45,7 +45,7 @@ There is nothing to clean up. The plugin does not save any data.
 == Changelog ==
 
 = 1.2 =
-* Requires WordPress 6.2 or later.
+* Requires WordPress 7.0 or later.
 * External images are now listed separately as "External (not checked)" and not as broken.
 * Working local images are no longer reported as broken because of a different scheme, a relative address, a query string or encoded characters.
 * The scan now finds images with single quotes around the address, and always checks the `src` address.
@@ -66,7 +66,7 @@ There is nothing to clean up. The plugin does not save any data.
 == Upgrade Notice ==
 
 = 1.2 =
-Fixes many wrong results and improves security. Requires WordPress 6.2 or later.
+Fixes many wrong results and improves security. Requires WordPress 7.0 or later.
 
 == License ==
 This plugin is licensed under the GPLv2 or later. See the included LICENSE file for more details.
