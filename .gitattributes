@@ -4,7 +4,6 @@
 /.gitignore export-ignore
 /.wordpress-org export-ignore
 /.wp-env.json export-ignore
-/_typos.toml export-ignore
 /composer.json export-ignore
 /composer.lock export-ignore
 /package-lock.json export-ignore
