@@ -4,7 +4,7 @@ Tags: broken images, broken image checker, find broken image, broken image finde
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1
+Stable tag: 1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,15 +40,33 @@ Currently, the plugin only scans standard posts and pages.
 There is nothing to clean up. The plugin does not save any data.
 
 == Screenshots ==
-1. Broken images report.
+1. Report with broken images and external images.
 
 == Changelog ==
+
+= 1.2 =
+* Requires WordPress 6.2 or later.
+* External images are now listed separately as "External (not checked)" and not as broken.
+* Working local images are no longer reported as broken because of a different scheme, a relative address, a query string or encoded characters.
+* The scan now finds images with single quotes around the address, and always checks the `src` address.
+* The scan now always uses current content.
+* The scan uses less memory on large sites.
+* The CSV export has a new "Status" column.
+* Security: the scan only checks files inside the WordPress folders.
+* Security: the CSV export escapes spreadsheet formulas and needs a valid nonce.
+* All text can now be translated.
+* Fixed a possible conflict with other plugins that use the same class name.
 
 = 1.1 =
 * Added export report functionality.
 
 = 1.0 =
 * Initial release with functionality to detect broken images.
+
+== Upgrade Notice ==
+
+= 1.2 =
+Fixes many wrong results and improves security. Requires WordPress 6.2 or later.
 
 == License ==
 This plugin is licensed under the GPLv2 or later. See the included LICENSE file for more details.
