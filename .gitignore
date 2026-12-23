@@ -53,3 +53,6 @@ wp-config.php
 
 # Composer
 /vendor/
+
+# Release files
+/build/
