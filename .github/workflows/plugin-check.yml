@@ -1,0 +1,39 @@
+name: Plugin Check
+
+on:
+  push:
+    branches: [trunk]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugin-check:
+    name: Run Plugin Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write # Plugin Check posts its results as a comment.
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # git archive skips the files marked with export-ignore in .gitattributes.
+      - name: Build the release files
+        run: |
+          mkdir -p build
+          git archive --prefix=broken-image-checker-by-sp/ HEAD | tar -x -C build
+          ls -A build/broken-image-checker-by-sp
+
+      - name: Run Plugin Check
+        uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          build-dir: ./build/broken-image-checker-by-sp
