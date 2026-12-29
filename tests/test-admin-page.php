@@ -33,6 +33,30 @@ class Test_Admin_Page extends Broken_Image_Checker_By_SP_TestCase {
 	}
 
 	/**
+	 * Checks that the menu icon is a valid SVG image that WordPress can recolor.
+	 */
+	public function test_menu_icon() {
+		global $menu;
+
+		$old_menu = $menu;
+		$menu     = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		( new Broken_Image_Checker_By_SP() )->add_admin_menu();
+
+		$item = reset( $menu );
+		$menu = $old_menu; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+
+		$prefix = 'data:image/svg+xml;base64,';
+		$this->assertStringStartsWith( $prefix, $item[6] );
+
+		$svg = simplexml_load_string( base64_decode( substr( $item[6], strlen( $prefix ) ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+		$this->assertNotFalse( $svg );
+		$this->assertSame( 'svg', $svg->getName() );
+		$this->assertNotEmpty( (string) $svg['fill'] );
+	}
+
+	/**
 	 * Checks the message when there is nothing to report.
 	 */
 	public function test_no_results() {
