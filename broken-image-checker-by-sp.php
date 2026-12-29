@@ -6,7 +6,7 @@ Version: 1.2
 Requires at least: 7.0
 Requires PHP: 7.4
 Author: mukesh27
-Author URI: https://profiles.wordpress.org/mukesh27/
+Author URI: https://mukeshpanchal.com/
 License: GPLv2 or later
 Text Domain: broken-image-checker-by-sp
 
