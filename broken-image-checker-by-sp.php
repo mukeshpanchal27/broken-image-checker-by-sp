@@ -5,8 +5,8 @@ Description: Detects broken images across your WordPress site and provides a rep
 Version: 1.2
 Requires at least: 7.0
 Requires PHP: 7.4
-Author: WPEasyTools
-Author URI: https://wpeasytools.com/
+Author: mukesh27
+Author URI: https://profiles.wordpress.org/mukesh27/
 License: GPLv2 or later
 Text Domain: broken-image-checker-by-sp
 
