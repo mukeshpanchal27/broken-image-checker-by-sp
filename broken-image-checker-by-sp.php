@@ -87,6 +87,19 @@ class Broken_Image_Checker_By_SP {
 		header( 'Content-Disposition: attachment; filename="broken-images.csv"' );
 		$output = fopen( 'php://output', 'w' );
 
+		$this->write_csv( $output, $this->scan_images() );
+
+		fclose( $output ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+		exit;
+	}
+
+	/**
+	 * Writes the header row and one row for each image.
+	 *
+	 * @param resource $output Output stream.
+	 * @param array    $images Images from scan_images().
+	 */
+	private function write_csv( $output, $images ) {
 		$this->write_csv_row(
 			$output,
 			array(
@@ -97,13 +110,10 @@ class Broken_Image_Checker_By_SP {
 			)
 		);
 
-		foreach ( $this->scan_images() as $image ) {
+		foreach ( $images as $image ) {
 			$status = 'external' === $image['status'] ? __( 'External (not checked)', 'broken-image-checker-by-sp' ) : __( 'Broken', 'broken-image-checker-by-sp' );
 			$this->write_csv_row( $output, array( $image['post_title'], $image['post_url'], $image['image_url'], $status ) );
 		}
-
-		fclose( $output ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
-		exit;
 	}
 
 	/**
