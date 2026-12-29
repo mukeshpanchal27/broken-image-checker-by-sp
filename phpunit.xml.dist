@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<phpunit
+	bootstrap="tests/bootstrap.php"
+	backupGlobals="false"
+	colors="true"
+	beStrictAboutTestsThatDoNotTestAnything="true"
+>
+	<php>
+		<!--
+			wp-env uses the same database for the tests and the local site.
+			This prefix keeps the tests from deleting the content of the local site.
+		-->
+		<env name="WORDPRESS_TABLE_PREFIX" value="wptests_" force="true"/>
+	</php>
+	<testsuites>
+		<testsuite name="broken-image-checker-by-sp">
+			<directory prefix="test-" suffix=".php">./tests/</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>
