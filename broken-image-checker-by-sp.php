@@ -94,12 +94,15 @@ class Broken_Image_Checker_By_SP {
 	}
 
 	/**
-	 * Writes the header row and one row for each image.
+	 * Writes a UTF-8 byte order mark, the header row and one row for each image.
 	 *
 	 * @param resource $output Output stream.
 	 * @param array    $images Images from scan_images().
 	 */
 	private function write_csv( $output, $images ) {
+		// Without a UTF-8 byte order mark, Excel can show accented letters incorrectly.
+		fwrite( $output, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+
 		$this->write_csv_row(
 			$output,
 			array(

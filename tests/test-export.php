@@ -72,9 +72,19 @@ class Test_Export extends Broken_Image_Checker_By_SP_TestCase {
 				function ( $line ) {
 					return str_getcsv( $line, ',', '"', '' );
 				},
-				explode( "\n", trim( $this->get_csv( $images ) ) )
+				explode( "\n", trim( substr( $this->get_csv( $images ), 3 ) ) )
 			)
 		);
+	}
+
+	/**
+	 * Checks that the file starts with one UTF-8 byte order mark.
+	 */
+	public function test_csv_has_utf8_marker() {
+		$csv = $this->get_csv( array() );
+
+		$this->assertStringStartsWith( "\xEF\xBB\xBF", $csv );
+		$this->assertSame( 1, substr_count( $csv, "\xEF\xBB\xBF" ) );
 	}
 
 	/**
