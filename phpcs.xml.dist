@@ -3,6 +3,7 @@
 	<description>Coding standards for the Broken Image Checker plugin.</description>
 
 	<file>.</file>
+	<exclude-pattern>/build/*</exclude-pattern>
 	<exclude-pattern>/vendor/*</exclude-pattern>
 	<exclude-pattern>/node_modules/*</exclude-pattern>
 

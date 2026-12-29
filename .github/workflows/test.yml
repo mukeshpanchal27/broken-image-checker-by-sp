@@ -1,0 +1,67 @@
+name: Test
+
+on:
+  push:
+    branches: [trunk]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phpunit:
+    name: PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.3', '8.4']
+        wp: ['7.0', latest]
+    env:
+      WP_ENV_PHP_VERSION: ${{ matrix.php }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Install Composer packages
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install npm packages
+        run: npm ci
+
+      # Without this setting, wp-env uses the latest WordPress release.
+      - name: Select the WordPress version
+        if: ${{ matrix.wp != 'latest' }}
+        env:
+          WP_VERSION: ${{ matrix.wp }}
+        run: echo "WP_ENV_CORE=WordPress/WordPress#$WP_VERSION" >> "$GITHUB_ENV"
+
+      - name: Start wp-env
+        run: npm run env:start
+
+      - name: Show the versions
+        run: |
+          npm run wp-env -- run cli php -v
+          npm run wp-env -- run cli wp core version
+
+      - name: Run PHPUnit
+        run: npm run test:php
