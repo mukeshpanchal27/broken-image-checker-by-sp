@@ -44,6 +44,12 @@ There is nothing to clean up. The plugin does not save any data.
 
 == Changelog ==
 
+= 1.2.1 =
+* Images with and without "www." in the address now belong to the same site. Missing images are reported as broken and not as external.
+* Images on another port are now listed as external.
+* If the uploads folder has a CDN address, images with an existing local file are no longer listed as external.
+* The CSV export now shows accented letters correctly in Excel.
+
 = 1.2 =
 * Requires WordPress 7.0 or later.
 * External images are now listed separately as "External (not checked)" and not as broken.
