@@ -1,6 +1,6 @@
 === Broken Image Checker (Find Internal or External Broken Images) ===
 Contributors: wpeasytools, mukesh27
-Tags: broken images, broken image checker, find broken image, broken image finder, check broken images
+Tags: broken images, broken image checker, missing images, image checker, media
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
