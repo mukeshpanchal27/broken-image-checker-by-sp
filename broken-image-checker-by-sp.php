@@ -268,31 +268,32 @@ class Broken_Image_Checker_By_SP {
 
 		$image_url = WP_Http::make_absolute_url( $image_url, $base_url );
 
-		if ( $this->is_external_url( $image_url ) ) {
-			return 'external';
-		}
+		// An external image can be a copy of a local file, for example on a CDN. If the
+		// local file is missing, the image can still exist there, so it is not broken.
+		$missing_status = $this->is_external_url( $image_url ) ? 'external' : 'broken';
 
 		// Browsers only load images from http and https URLs.
 		$scheme = strtolower( (string) wp_parse_url( $image_url, PHP_URL_SCHEME ) );
 
 		if ( ! in_array( $scheme, array( 'http', 'https' ), true ) ) {
-			return 'broken';
+			return $missing_status;
 		}
 
 		$file_path = $this->get_local_path( $image_url );
 
-		return '' !== $file_path && is_file( $file_path ) ? 'ok' : 'broken';
+		return '' !== $file_path && is_file( $file_path ) ? 'ok' : $missing_status;
 	}
 
 	/**
-	 * Converts a URL on this site to a file path. The scheme and query string are ignored.
+	 * Converts a URL to a file path. The scheme and query string are ignored.
 	 *
-	 * @param string $url Absolute URL on this site.
+	 * @param string $url Absolute URL.
 	 * @return string File path, or an empty string if the URL does not match a known folder or leaves it.
 	 */
 	private function get_local_path( $url ) {
 		$url_path = (string) wp_parse_url( $url, PHP_URL_PATH );
 		$uploads  = wp_get_upload_dir();
+		$external = $this->is_external_url( $url );
 
 		// The most specific folders come first.
 		$folders = array(
@@ -303,8 +304,12 @@ class Broken_Image_Checker_By_SP {
 		);
 
 		foreach ( $folders as list($folder_url, $folder_path) ) {
-			// A folder can be on another host, such as a CDN.
-			if ( $this->is_external_url( $folder_url ) ) {
+			// A folder can have an address on another host, such as a CDN. Use it only for images on that host.
+			if ( $this->is_external_url( $folder_url ) !== $external ) {
+				continue;
+			}
+
+			if ( $external && $this->get_comparable_host( $folder_url ) !== $this->get_comparable_host( $url ) ) {
 				continue;
 			}
 

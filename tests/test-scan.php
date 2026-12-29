@@ -113,6 +113,51 @@ class Test_Scan extends Broken_Image_Checker_By_SP_TestCase {
 	}
 
 	/**
+	 * Checks images on a site that has its uploads folder on a CDN.
+	 *
+	 * @dataProvider data_cdn_addresses
+	 *
+	 * @param string      $address  Image address.
+	 * @param string|null $expected Expected status, or null if the scan must not report the image.
+	 */
+	public function test_cdn_address( $address, $expected ) {
+		add_filter(
+			'upload_dir',
+			function ( $uploads ) {
+				$uploads['baseurl'] = 'https://cdn.example.com/files';
+
+				return $uploads;
+			}
+		);
+
+		$images = $this->scan_content( '<img src="' . $address . '">' );
+
+		$this->assertSame( null === $expected ? array() : array( $expected ), wp_list_pluck( $images, 'status' ) );
+	}
+
+	/**
+	 * Image addresses on a site with the uploads address https://cdn.example.com/files.
+	 *
+	 * @return array[]
+	 */
+	public function data_cdn_addresses() {
+		return array(
+			'existing image on the CDN'        => array( 'https://cdn.example.com/files/bic-ok.png', null ),
+			'other scheme and a query string'  => array( 'http://cdn.example.com/files/bic-ok.png?w=300', null ),
+			'encoded space on the CDN'         => array( 'https://cdn.example.com/files/bic%20my%20pic.png', null ),
+			'missing local file'               => array( 'https://cdn.example.com/files/bic-missing.png', 'external' ),
+			'other folder on the CDN'          => array( 'https://cdn.example.com/other/bic-ok.png', 'external' ),
+			'local folder path on the CDN'     => array( 'https://cdn.example.com/wp-content/uploads/bic-ok.png', 'external' ),
+			'same path on another host'        => array( 'https://other.example.net/files/bic-ok.png', 'external' ),
+			'path outside the uploads folder'  => array( 'https://cdn.example.com/files/%2e%2e/index.php', 'external' ),
+			'ftp scheme on the CDN'            => array( 'ftp://cdn.example.com/files/bic-ok.png', 'external' ),
+			'existing image, local address'    => array( '/wp-content/uploads/bic-ok.png', null ),
+			'missing image, local address'     => array( '/wp-content/uploads/bic-missing.png', 'broken' ),
+			'CDN path on the site, not a file' => array( '/files/bic-ok.png', 'broken' ),
+		);
+	}
+
+	/**
 	 * Checks how the scan reads image tags.
 	 *
 	 * @dataProvider data_image_tags
