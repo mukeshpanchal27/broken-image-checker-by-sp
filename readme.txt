@@ -49,6 +49,7 @@ There is nothing to clean up. The plugin does not save any data.
 * Images on another port are now listed as external.
 * If the uploads folder has a CDN address, images with an existing local file are no longer listed as external.
 * The CSV export now shows accented letters correctly in Excel.
+* The plugin author is now mukesh27.
 
 = 1.2 =
 * Requires WordPress 7.0 or later.
