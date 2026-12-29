@@ -1,0 +1,35 @@
+# Dependabot opens pull requests that update the dependencies below.
+# https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns:
+          - '*'
+
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      composer:
+        patterns:
+          - '*'
+    ignore:
+      # The WordPress test library supports PHPUnit 9, so stay on it.
+      - dependency-name: phpunit/phpunit
+        update-types:
+          - version-update:semver-major
