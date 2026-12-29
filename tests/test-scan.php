@@ -54,6 +54,10 @@ class Test_Scan extends Broken_Image_Checker_By_SP_TestCase {
 			'data image'                  => array( 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', null ),
 			'external image'              => array( 'https://cdn.example.com/image.png', 'external' ),
 			'external image, no scheme'   => array( '//cdn.example.com/image.png', 'external' ),
+			'www'                         => array( 'http://www.{host}/wp-content/uploads/bic-ok.png', null ),
+			'www, missing image'          => array( 'http://www.{host}/wp-content/uploads/bic-missing.png', 'broken' ),
+			'other subdomain'             => array( 'http://images.{host}/wp-content/uploads/bic-ok.png', 'external' ),
+			'other port'                  => array( 'http://localhost:9999/wp-content/uploads/bic-ok.png', 'external' ),
 			'folder'                      => array( '{uploads}/', 'broken' ),
 			'path outside the site'       => array( '/../../../../../../../../etc/hosts', 'broken' ),
 			'encoded dots'                => array( '{uploads}/%2e%2e/%2e%2e/%2e%2e/%2e%2e/%2e%2e/%2e%2e/etc/hosts', 'broken' ),
@@ -63,6 +67,48 @@ class Test_Scan extends Broken_Image_Checker_By_SP_TestCase {
 			'file scheme'                 => array( 'file:///etc/hosts', 'broken' ),
 			'phar scheme'                 => array( 'phar:///tmp/test.phar/image.png', 'broken' ),
 			'ftp scheme on the same host' => array( 'ftp://{host}/wp-content/uploads/bic-ok.png', 'broken' ),
+		);
+	}
+
+	/**
+	 * Checks which hosts and ports belong to the site.
+	 *
+	 * @dataProvider data_site_addresses
+	 *
+	 * @param string      $site_url Address of the site.
+	 * @param string      $host     Scheme, host and port of an existing image.
+	 * @param string|null $expected Expected status, or null if the scan must not report the image.
+	 */
+	public function test_site_address( $site_url, $host, $expected ) {
+		$set_address = function ( $url, $path ) use ( $site_url ) {
+			return $site_url . '/' . ltrim( (string) $path, '/' );
+		};
+
+		add_filter( 'site_url', $set_address, 10, 2 );
+		add_filter( 'home_url', $set_address, 10, 2 );
+
+		$images = $this->scan_content( '<img src="' . $host . '/wp-content/uploads/bic-ok.png">' );
+
+		$this->assertSame( null === $expected ? array() : array( $expected ), wp_list_pluck( $images, 'status' ) );
+	}
+
+	/**
+	 * Site addresses, image hosts and the expected status.
+	 *
+	 * @return array[]
+	 */
+	public function data_site_addresses() {
+		return array(
+			'site without www, image with www' => array( 'https://example.org', 'https://www.example.org', null ),
+			'site with www, image without www' => array( 'https://www.example.org', 'https://example.org', null ),
+			'uppercase www'                    => array( 'https://example.org', 'https://WWW.example.org', null ),
+			'port 443'                         => array( 'https://example.org', 'https://example.org:443', null ),
+			'port 80'                          => array( 'https://example.org', 'http://example.org:80', null ),
+			'image on another port'            => array( 'https://example.org', 'https://example.org:8080', 'external' ),
+			'site on another port'             => array( 'http://example.org:8080', 'http://example.org', 'external' ),
+			'same port with www'               => array( 'http://example.org:8080', 'http://www.example.org:8080', null ),
+			'host that ends with the site'     => array( 'https://example.org', 'https://notexample.org', 'external' ),
+			'host that starts with www only'   => array( 'https://example.org', 'https://wwwexample.org', 'external' ),
 		);
 	}
 

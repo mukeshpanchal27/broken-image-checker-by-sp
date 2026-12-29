@@ -326,24 +326,47 @@ class Broken_Image_Checker_By_SP {
 	}
 
 	/**
-	 * Checks if a URL is on another host. The scheme is ignored.
+	 * Checks if a URL is on another site. The scheme is ignored.
 	 *
 	 * @param string $url URL to check.
 	 * @return bool True if the URL has a host that is not a host of this site.
 	 */
 	private function is_external_url( $url ) {
-		$host = wp_parse_url( $url, PHP_URL_HOST );
+		$host = $this->get_comparable_host( $url );
 
-		if ( empty( $host ) ) {
+		if ( '' === $host ) {
 			return false;
 		}
 
 		$site_hosts = array(
-			strtolower( (string) wp_parse_url( site_url(), PHP_URL_HOST ) ),
-			strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ),
+			$this->get_comparable_host( site_url() ),
+			$this->get_comparable_host( home_url() ),
 		);
 
-		return ! in_array( strtolower( $host ), $site_hosts, true );
+		return ! in_array( $host, $site_hosts, true );
+	}
+
+	/**
+	 * Returns the host and port of a URL in a form that can be compared.
+	 *
+	 * The result has no "www." and no default port, because these do not point to another site.
+	 *
+	 * @param string $url URL.
+	 * @return string Host and port, or an empty string if the URL has no host.
+	 */
+	private function get_comparable_host( $url ) {
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		$port = wp_parse_url( $url, PHP_URL_PORT );
+
+		if ( strpos( $host, 'www.' ) === 0 ) {
+			$host = substr( $host, 4 );
+		}
+
+		if ( '' !== $host && $port && ! in_array( $port, array( 80, 443 ), true ) ) {
+			$host .= ':' . $port;
+		}
+
+		return $host;
 	}
 }
 
