@@ -2,7 +2,7 @@
 /**
 Plugin Name: Broken Image Checker (Find Internal or External Broken Images)
 Description: Detects broken images across your WordPress site and provides a report with post/page URLs.
-Version: 1.2
+Version: 1.3
 Requires at least: 7.0
 Requires PHP: 7.4
 Author: mukesh27

@@ -4,7 +4,7 @@ Tags: broken images, broken image checker, missing images, image checker, media
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2
+Stable tag: 1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,13 @@ There is nothing to clean up. The plugin does not save any data.
 
 == Changelog ==
 
+= 1.3 =
+* Images with and without "www." in the address now belong to the same site. Missing images are reported as broken and not as external.
+* Images on another port are now listed as external.
+* If the uploads folder has a CDN address, images with an existing local file are no longer listed as external.
+* The CSV export now has a UTF-8 marker, which helps Excel show accented letters.
+* The plugin author is now mukesh27.
+
 = 1.2 =
 * Requires WordPress 7.0 or later.
 * External images are now listed separately as "External (not checked)" and not as broken.
@@ -64,6 +71,9 @@ There is nothing to clean up. The plugin does not save any data.
 * Initial release with functionality to detect broken images.
 
 == Upgrade Notice ==
+
+= 1.3 =
+Corrects results for "www" addresses and CDN images. The scan can now report more broken images, because some were listed as external before.
 
 = 1.2 =
 Fixes many wrong results and improves security. Requires WordPress 7.0 or later.
