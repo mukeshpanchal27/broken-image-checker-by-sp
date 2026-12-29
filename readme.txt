@@ -48,7 +48,7 @@ There is nothing to clean up. The plugin does not save any data.
 * Images with and without "www." in the address now belong to the same site. Missing images are reported as broken and not as external.
 * Images on another port are now listed as external.
 * If the uploads folder has a CDN address, images with an existing local file are no longer listed as external.
-* The CSV export now shows accented letters correctly in Excel.
+* The CSV export now has a UTF-8 marker, which helps Excel show accented letters.
 * The plugin author is now mukesh27.
 
 = 1.2 =
