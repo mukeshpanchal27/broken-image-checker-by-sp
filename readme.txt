@@ -4,7 +4,7 @@ Tags: broken images, broken image checker, find broken image, broken image finde
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,7 +44,7 @@ There is nothing to clean up. The plugin does not save any data.
 
 == Changelog ==
 
-= 1.2.1 =
+= 1.3 =
 * Images with and without "www." in the address now belong to the same site. Missing images are reported as broken and not as external.
 * Images on another port are now listed as external.
 * If the uploads folder has a CDN address, images with an existing local file are no longer listed as external.
@@ -72,7 +72,7 @@ There is nothing to clean up. The plugin does not save any data.
 
 == Upgrade Notice ==
 
-= 1.2.1 =
+= 1.3 =
 Corrects results for "www" addresses and CDN images. The scan can now report more broken images, because some were listed as external before.
 
 = 1.2 =
