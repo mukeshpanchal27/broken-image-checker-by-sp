@@ -1,0 +1,68 @@
+name: Update WordPress.org assets
+
+# Run by hand from the Actions tab to update the banner, icon, screenshots,
+# preview blueprint and readme of the released version. It does not release a
+# new version. It stops if the plugin code differs from the released code, so
+# use the deploy workflow after a code change.
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        type: boolean
+        description: 'Test only. Do not publish to WordPress.org.'
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-plugin
+
+jobs:
+  update:
+    name: Update assets and readme
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SLUG: broken-image-checker-by-sp
+      ASSETS_DIR: .wordpress-org
+    steps:
+      - name: Check the branch
+        if: ${{ github.ref != 'refs/heads/trunk' }}
+        run: |
+          echo "::error::Run this workflow from the trunk branch."
+          exit 1
+
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Subversion
+        run: command -v svn || { sudo apt-get update -y && sudo apt-get install -y subversion; }
+
+      - name: Show the changes
+        run: |
+          live="$RUNNER_TEMP/live"
+          new="$RUNNER_TEMP/new"
+          mkdir -p "$live" "$new/trunk"
+          svn export -q "https://plugins.svn.wordpress.org/$SLUG/trunk" "$live/trunk"
+          svn export -q "https://plugins.svn.wordpress.org/$SLUG/assets" "$live/assets"
+          git archive HEAD | tar -x -C "$new/trunk"
+          cp -R "$ASSETS_DIR" "$new/assets"
+
+          if ! diff -rq -x readme.txt "$live/trunk" "$new/trunk"; then
+            echo "::error::The plugin code differs from the released code. Use the deploy workflow."
+            exit 1
+          fi
+
+          echo "Changes to publish:"
+          diff -u "$live/trunk/readme.txt" "$new/trunk/readme.txt" || true
+          diff -rq "$live/assets" "$new/assets" || true
+
+      - name: Publish to WordPress.org
+        if: ${{ ! inputs.dry-run }}
+        uses: 10up/action-wordpress-plugin-asset-update@2480306f6f693672726d08b5917ea114cb2825f7 # 2.2.0
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
