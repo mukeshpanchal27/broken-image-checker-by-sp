@@ -71,6 +71,9 @@ There is nothing to clean up. The plugin does not save any data.
 
 == Upgrade Notice ==
 
+= 1.2.1 =
+Corrects results for "www" addresses and CDN images. The scan can now report more broken images, because some were listed as external before.
+
 = 1.2 =
 Fixes many wrong results and improves security. Requires WordPress 7.0 or later.
 
