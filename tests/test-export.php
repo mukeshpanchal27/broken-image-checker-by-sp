@@ -52,6 +52,60 @@ class Test_Export extends Broken_Image_Checker_By_SP_TestCase {
 	}
 
 	/**
+	 * Checks the header row and the image rows.
+	 */
+	public function test_csv_content() {
+		$images = $this->scan_content(
+			'<img src="/bic-missing.png"><img src="https://cdn.example.com/external.png">',
+			array( 'post_title' => 'Café' )
+		);
+
+		$url = $images[0]['post_url'];
+
+		$this->assertSame(
+			array(
+				array( 'Post Title', 'Post URL', 'Image URL', 'Status' ),
+				array( 'Café', $url, '/bic-missing.png', 'Broken' ),
+				array( 'Café', $url, 'https://cdn.example.com/external.png', 'External (not checked)' ),
+			),
+			array_map(
+				function ( $line ) {
+					return str_getcsv( $line, ',', '"', '' );
+				},
+				explode( "\n", trim( substr( $this->get_csv( $images ), 3 ) ) )
+			)
+		);
+	}
+
+	/**
+	 * Checks that the file starts with one UTF-8 byte order mark.
+	 */
+	public function test_csv_has_utf8_marker() {
+		$csv = $this->get_csv( array() );
+
+		$this->assertStringStartsWith( "\xEF\xBB\xBF", $csv );
+		$this->assertSame( 1, substr_count( $csv, "\xEF\xBB\xBF" ) );
+	}
+
+	/**
+	 * Returns the CSV content for the given images.
+	 *
+	 * @param array $images Images from the scan.
+	 * @return string CSV content.
+	 */
+	private function get_csv( $images ) {
+		// phpcs:disable WordPress.WP.AlternativeFunctions -- The export writes to a stream.
+		$stream = fopen( 'php://memory', 'w+' );
+		$this->call_private_method( 'write_csv', $stream, $images );
+		rewind( $stream );
+		$csv = stream_get_contents( $stream );
+		fclose( $stream );
+		// phpcs:enable
+
+		return $csv;
+	}
+
+	/**
 	 * Checks that an editor cannot export, even with a valid nonce.
 	 */
 	public function test_export_needs_permission() {
